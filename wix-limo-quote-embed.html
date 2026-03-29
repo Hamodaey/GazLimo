@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaz Limo Instant Quote</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #101828;
+      --muted: #475467;
+      --border: #d0d5dd;
+      --accent: #111827;
+      --accent-hover: #000000;
+      --error: #b42318;
+      --success-bg: #f0fdf4;
+      --success-text: #166534;
+      --warning-bg: #fffbeb;
+      --warning-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(16, 24, 40, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 14px;
+    }
+
+    .quote-card {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #eaecf0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .title {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      margin: 0 0 6px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #344054;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 120ms ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667085;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.09);
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .estimate {
+      margin-top: 20px;
+      border-radius: var(--radius);
+      border: 1px solid #d1fadf;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 14px;
+    }
+
+    .estimate h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .estimate-amount {
+      font-size: clamp(1.3rem, 2.7vw, 1.85rem);
+      font-weight: 900;
+      margin: 2px 0 8px;
+      color: #14532d;
+    }
+
+    .estimate-meta {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .custom-quote {
+      border: 1px solid #fedf89;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .error {
+      margin-top: 12px;
+      color: var(--error);
+      font-weight: 700;
+      min-height: 22px;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 80ms ease, background 120ms ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .disclaimer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eaecf0;
+      color: #667085;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 760px) {
+      .quote-card { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="quote-card">
+    <h1 class="title">Real-Time Limousine Quote Calculator</h1>
+    <p class="subtitle">Fast estimate based on live driving distance. Strong, simple, professional.</p>
+
+    <form id="quoteForm" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="fullName">Full Name *</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number *</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" required />
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="passengers">Number of Passengers *</label>
+          <input id="passengers" name="passengers" type="number" min="1" step="1" required />
+        </div>
+
+        <div class="field">
+          <label for="vehicleType">Vehicle Type *</label>
+          <select id="vehicleType" name="vehicleType" required>
+            <option value="">Select a vehicle</option>
+            <option value="SUV">SUV</option>
+            <option value="Sprinter Van">Sprinter Van</option>
+            <option value="Party Bus">Party Bus</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Date *</label>
+          <input id="date" name="date" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="time">Time *</label>
+          <input id="time" name="time" type="time" required />
+        </div>
+
+        <div class="field full">
+          <label for="pickup">Pickup Location *</label>
+          <input id="pickup" name="pickup" type="text" placeholder="Start typing address..." required />
+          <p class="hint">Use the suggested addresses from Google for best results.</p>
+        </div>
+
+        <div class="field full">
+          <label for="dropoff">Dropoff Location *</label>
+          <input id="dropoff" name="dropoff" type="text" placeholder="Start typing address..." required />
+        </div>
+
+        <div class="field full">
+          <label for="notes">Notes / Extra Information</label>
+          <textarea id="notes" name="notes" placeholder="Any trip details we should know?"></textarea>
+        </div>
+      </div>
+
+      <div id="estimateBox" class="estimate" aria-live="polite" style="display:none;">
+        <h3>Estimated Quote</h3>
+        <p id="estimateAmount" class="estimate-amount">$0.00</p>
+        <p id="estimateMeta" class="estimate-meta"></p>
+      </div>
+
+      <p id="errorMessage" class="error" aria-live="assertive"></p>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Request Booking</button>
+      </div>
+
+      <p class="disclaimer">
+        Instant quote excludes tolls, parking, gratuity, wait time, and special trip details.
+        Final pricing may vary after trip review.
+      </p>
+    </form>
+  </div>
+
+  <script>
+    /*
+      =========================================
+      Gaz Limo Quote Calculator (Wix Embed)
+      =========================================
+
+      EDIT THESE PRICING CONSTANTS LATER AS NEEDED:
+      - RATE_PER_MILE
+      - MIN_QUOTE
+      - SERVICE_RADIUS_MILES
+      - PHL_FIXED_QUOTE
+    */
+    const RATE_PER_MILE = 9;
+    const MIN_QUOTE = 265;
+    const SERVICE_RADIUS_MILES = 100;
+    const PHL_FIXED_QUOTE = 265;
+
+    const KING_OF_PRUSSIA = { lat: 40.1013, lng: -75.3836 };
+
+    const form = document.getElementById('quoteForm');
+    const pickupInput = document.getElementById('pickup');
+    const dropoffInput = document.getElementById('dropoff');
+    const estimateBox = document.getElementById('estimateBox');
+    const estimateAmount = document.getElementById('estimateAmount');
+    const estimateMeta = document.getElementById('estimateMeta');
+    const errorMessage = document.getElementById('errorMessage');
+
+    let pickupPlace = null;
+    let dropoffPlace = null;
+
+    let autocompletePickup;
+    let autocompleteDropoff;
+    let distanceService;
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+    }
+
+    function isPhlAirport(place) {
+      if (!place) return false;
+      const text = `${place.name || ''} ${place.formatted_address || ''}`.toLowerCase();
+      return text.includes('philadelphia international airport') ||
+             text.includes('phl airport') ||
+             text.includes('phl');
+    }
+
+    function withinServiceRadius(place) {
+      if (!place || !place.geometry || !place.geometry.location) return false;
+      const miles = google.maps.geometry.spherical.computeDistanceBetween(
+        place.geometry.location,
+        new google.maps.LatLng(KING_OF_PRUSSIA.lat, KING_OF_PRUSSIA.lng)
+      ) * 0.000621371;
+
+      return miles <= SERVICE_RADIUS_MILES;
+    }
+
+    function showCustomQuoteMessage() {
+      estimateBox.style.display = 'block';
+      estimateBox.classList.add('custom-quote');
+      estimateAmount.textContent = 'Please contact us for a custom quote.';
+      estimateMeta.textContent = 'This route appears to be outside our 100-mile service radius from King of Prussia, PA.';
+    }
+
+    function showEstimate(amount, detailsText) {
+      estimateBox.style.display = 'block';
+      estimateBox.classList.remove('custom-quote');
+      estimateAmount.textContent = formatMoney(amount);
+      estimateMeta.textContent = detailsText;
+    }
+
+    function clearError() {
+      errorMessage.textContent = '';
+    }
+
+    function setError(message) {
+      errorMessage.textContent = message;
+    }
+
+    async function calculateQuote() {
+      clearError();
+
+      if (!pickupPlace || !dropoffPlace) {
+        estimateBox.style.display = 'none';
+        return;
+      }
+
+      // Rule: service area is within 100-mile radius of King of Prussia, PA.
+      // Here we require BOTH pickup and dropoff locations to be inside radius.
+      if (!withinServiceRadius(pickupPlace) || !withinServiceRadius(dropoffPlace)) {
+        showCustomQuoteMessage();
+        return;
+      }
+
+      // Rule: any trip to or from PHL is fixed at $265.
+      if (isPhlAirport(pickupPlace) || isPhlAirport(dropoffPlace)) {
+        showEstimate(PHL_FIXED_QUOTE, 'PHL airport fixed quote applied.');
+        return;
+      }
+
+      // Rule: quote by real driving distance, then apply minimum.
+      const request = {
+        origins: [pickupPlace.formatted_address],
+        destinations: [dropoffPlace.formatted_address],
+        travelMode: google.maps.TravelMode.DRIVING,
+        unitSystem: google.maps.UnitSystem.IMPERIAL
+      };
+
+      distanceService.getDistanceMatrix(request, (response, status) => {
+        if (status !== 'OK' || !response.rows[0].elements[0] || response.rows[0].elements[0].status !== 'OK') {
+          setError('Could not calculate route distance. Please verify addresses and try again.');
+          estimateBox.style.display = 'none';
+          return;
+        }
+
+        const meters = response.rows[0].elements[0].distance.value;
+        const miles = meters * 0.000621371;
+        const mileageTotal = miles * RATE_PER_MILE;
+        const finalTotal = Math.max(MIN_QUOTE, mileageTotal);
+
+        showEstimate(
+          finalTotal,
+          `Driving distance: ${miles.toFixed(1)} miles • Formula: max(${formatMoney(MIN_QUOTE)}, miles × ${RATE_PER_MILE})`
+        );
+      });
+    }
+
+    function onPlaceChanged(type) {
+      return () => {
+        const place = type === 'pickup' ? autocompletePickup.getPlace() : autocompleteDropoff.getPlace();
+
+        if (!place || !place.geometry) {
+          setError('Please select a valid address from the Google suggestions.');
+          return;
+        }
+
+        clearError();
+        if (type === 'pickup') pickupPlace = place;
+        if (type === 'dropoff') dropoffPlace = place;
+        calculateQuote();
+      };
+    }
+
+    function initCalculator() {
+      // Limit autocomplete to US to reduce bad matches.
+      const options = {
+        componentRestrictions: { country: 'us' },
+        fields: ['name', 'formatted_address', 'geometry']
+      };
+
+      autocompletePickup = new google.maps.places.Autocomplete(pickupInput, options);
+      autocompleteDropoff = new google.maps.places.Autocomplete(dropoffInput, options);
+      autocompletePickup.addListener('place_changed', onPlaceChanged('pickup'));
+      autocompleteDropoff.addListener('place_changed', onPlaceChanged('dropoff'));
+
+      distanceService = new google.maps.DistanceMatrixService();
+
+      // Recalculate if users manually edit text after selecting place.
+      pickupInput.addEventListener('input', () => { pickupPlace = null; estimateBox.style.display = 'none'; });
+      dropoffInput.addEventListener('input', () => { dropoffPlace = null; estimateBox.style.display = 'none'; });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        setError('Please complete all required fields before requesting booking.');
+        form.reportValidity();
+        return;
+      }
+
+      if (!pickupPlace || !dropoffPlace) {
+        setError('Please choose pickup and dropoff from Google address suggestions.');
+        return;
+      }
+
+      // In Wix embed mode, you can replace this alert with your own booking flow,
+      // webhook call, Wix form submission, or CRM integration.
+      alert('Thanks! Your booking request is ready to be submitted.');
+    });
+
+    // Must be global callback for Google Maps script.
+    window.initCalculator = initCalculator;
+  </script>
+
+  <!--
+    GOOGLE MAPS SCRIPT
+    1) Replace YOUR_GOOGLE_MAPS_API_KEY with your key.
+    2) Required APIs in Google Cloud:
+       - Maps JavaScript API
+       - Places API
+       - Distance Matrix API
+    3) Libraries used here: places, geometry
+  -->
+  <script
+    async
+    defer
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places,geometry&callback=initCalculator">
+  </script>
+</body>
+</html>
